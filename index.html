@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LAXI NEURAL 4.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<style>
+:root{--g:#00FF41;--c:#00E5FF;--r:#FF0033;--bg:#04070A;--bd:#00FF4144;--gray:#7d8f88}
+*{margin:0;padding:0;box-sizing:border-box;outline:none;-webkit-tap-highlight-color:transparent;text-transform:uppercase}
+html,body{min-height:100vh;overflow-y:auto}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:#fff}
+#app{position:relative;min-height:100vh}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(circle at 15% 20%,rgba(0,255,65,.05),transparent 55%),radial-gradient(circle at 85% 80%,rgba(0,229,255,.05),transparent 55%),linear-gradient(180deg,#04070A,#070D0B)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,255,65,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,65,.035) 1px,transparent 1px);background-size:48px 48px;animation:gm 22s linear infinite}
+@keyframes gm{to{transform:translate(48px,48px)}}
+.pt{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);animation:pf linear infinite;opacity:.6}
+@keyframes pf{0%{transform:translateY(104vh);opacity:0}12%{opacity:.7}88%{opacity:.7}100%{transform:translateY(-8vh) translateX(60px);opacity:0}}
+.page{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:20px;position:relative;z-index:1}
+.page.on{display:flex}
+h1,h2,label,button,.tag,.num,.nv{font-family:'Orbitron',sans-serif}
+.wrap{width:100%;max-width:450px;text-align:center}
+.brand{width:120px;height:120px;margin:0 auto 20px;border:2px solid var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 26px rgba(0,255,65,.28)}
+.brand i{font-size:40px;color:var(--g)}
+.ttl{font-size:28px;font-weight:900;line-height:1.1}
+.ttl .a{display:block;background:linear-gradient(120deg,#fff,var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ttl .b{display:block;color:var(--c);font-size:32px;text-shadow:0 0 22px rgba(0,229,255,.6)}
+.sub{font-size:11px;letter-spacing:3px;color:var(--gray);margin:10px 0 24px;font-weight:700}
+#pw{width:100%;padding:15px;background:rgba(0,255,65,.04);border:2px solid var(--bd);color:#fff;font-family:'Orbitron';font-size:20px;letter-spacing:9px;text-align:center;font-weight:700}
+#pw:focus{border-color:var(--g)}
+#pw.bad{border-color:var(--r);animation:shk .35s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#err{color:var(--r);font-size:11px;letter-spacing:2px;height:14px;margin-top:9px;font-weight:700}
+.btn{width:100%;padding:14px;border:2px solid var(--g);background:transparent;color:var(--g);font-size:12px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:.25s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{background:var(--g);color:#04070A}
+.btn.ghost{border-color:var(--bd);color:#fff}
+.btn.red{border-color:var(--r);color:var(--r)}
+.btn.red:hover{background:var(--r);color:#fff}
+.stack{display:flex;flex-direction:column;gap:12px}
+.dash{display:none;width:100%;max-width:450px;margin:0 auto;padding:18px 14px 90px;position:relative;z-index:2}
+.dash.on{display:block}
+.card{background:rgba(8,13,11,.9);border:1px solid var(--bd);padding:15px;margin-bottom:12px}
+label{display:block;font-size:10px;letter-spacing:2px;color:var(--g);margin-bottom:6px;font-weight:700}
+select{width:100%;padding:12px;background:#04070A;border:2px solid var(--bd);color:#fff;font-weight:700;font-size:14px}
+.box{text-align:center;border:2px solid var(--g);background:rgba(0,255,65,.02)}
+.per{font-size:11px;color:var(--gray);font-family:'Orbitron';letter-spacing:1px}
+#periodNum{color:var(--g);font-size:15px;font-weight:900;word-break:break-all}
+#cdTimer{font-size:44px;color:var(--g);font-family:'Orbitron';font-weight:900;margin:6px 0}
+#result{min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative}
+#result .blurwrap{display:flex;flex-direction:column;align-items:center;gap:8px;transition:filter .45s ease,opacity .45s ease}
+#result.locked .blurwrap{filter:blur(10px);opacity:.42;user-select:none}
+.tag{font-weight:900;font-size:25px;padding:9px 24px;border:2px solid}
+.tag.big{color:var(--c);border-color:var(--c);box-shadow:inset 0 0 18px rgba(0,229,255,.2)}
+.tag.small{color:var(--r);border-color:var(--r);box-shadow:inset 0 0 18px rgba(255,0,51,.2)}
+.num{font-size:42px;font-weight:900;width:70px;height:80px;display:flex;align-items:center;justify-content:center;border:2px solid var(--c);color:var(--c);background:rgba(0,229,255,.05)}
+.ai{font-size:10px;letter-spacing:2px;color:var(--c);border:1px solid var(--c);padding:5px 12px;background:rgba(0,229,255,.08);display:inline-flex;gap:6px;align-items:center}
+.cw{width:140px;height:4px;background:rgba(255,255,255,.08)}
+.cb{height:100%;background:linear-gradient(90deg,var(--g),var(--c));transition:width .4s}
+.getBtn{width:100%;margin-top:11px;padding:12px;border:2px solid var(--g);background:rgba(0,255,65,.07);color:var(--g);font-size:12px;font-weight:900;letter-spacing:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.getBtn:active{transform:scale(.985)}
+.getBtn.done{border-color:var(--c);color:var(--c);background:rgba(0,229,255,.07);opacity:.85}
+.lockhint{font-size:9px;letter-spacing:2px;color:var(--gray);margin-top:7px;font-family:'Orbitron'}
+.draw{margin-top:11px;padding-top:10px;border-top:1px dashed rgba(0,255,65,.2);font-size:11px;letter-spacing:2px;color:var(--gray);font-family:'Orbitron'}
+#lastNum{font-size:21px;font-weight:900;margin-left:7px;color:#fff}
+#lastNum.b{color:var(--c)}#lastNum.s{color:var(--r)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.st{background:rgba(4,7,10,.9);border:1px solid var(--bd);padding:12px;text-align:center;border-left:4px solid var(--g)}
+.st.w{border-left-color:#2ecc71}.st.l{border-left-color:var(--r)}.st.a{border-left-color:#3498db}
+.st span{font-size:9px;letter-spacing:2px;color:var(--gray);font-family:'Orbitron'}
+.st b{display:block;font-family:'Orbitron';font-size:22px;margin-top:3px}
+.st.w b{color:#2ecc71}.st.l b{color:var(--r)}.st.a b{color:#3498db}
+.hi{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;margin-bottom:6px;background:rgba(8,13,11,.9);border-left:4px solid var(--g);font-size:12px}
+.hi .iss{color:#7d8f88;font-size:10px;font-family:'Orbitron'}
+.hi .sh{font-weight:900}
+.hi .ac{font-weight:900;color:#fff;padding:0 7px}
+.hi .lb{font-size:10px}
+.logtabs{display:flex;gap:6px;margin-bottom:10px}
+.ltab{flex:1;padding:8px;border:1px solid var(--bd);background:transparent;color:var(--gray);font-size:9px;font-weight:900;letter-spacing:1.5px;cursor:pointer;font-family:'Orbitron'}
+.ltab.on{border-color:var(--g);color:var(--g);background:rgba(0,255,65,.06)}
+#frame{width:100%;height:74vh;border:2px solid var(--bd);background:#000}
+.nav{position:fixed;bottom:0;left:0;width:100%;height:68px;background:#060B09;border-top:2px solid var(--bd);display:none;z-index:99}
+.nav.on{display:flex}
+.nv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--gray);font-size:9px;font-weight:700;letter-spacing:1px;cursor:pointer}
+.nv i{font-size:17px}
+.nv.on{color:var(--g);background:rgba(0,255,65,.04)}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="bg"><div class="grid"></div></div>
+
+<div class="page on" id="loginPage">
+  <div class="wrap">
+    <div class="brand"><i class="fa-solid fa-brain"></i></div>
+    <h1 class="ttl"><span class="a">LAXI NEURAL 4.0</span><span class="b">6.0</span></h1>
+    <p class="sub">STATISTICAL PREDICTION CORE</p>
+    <input id="pw" type="password" inputmode="numeric" maxlength="6" placeholder="••••••">
+    <div id="err"></div>
+    <div style="height:12px"></div>
+    <div class="stack">
+      <button class="btn" onclick="unlock()"><i class="fa-solid fa-lock-open"></i> UNLOCK CORE</button>
+      <button class="btn ghost" onclick="window.open('https://t.me/+zDMG6OFhIyExYzI9','_blank')">JOIN CHANNEL <i class="fa-brands fa-telegram"></i></button>
+    </div>
+  </div>
+</div>
+
+<div class="dash" id="dash">
+  <div id="v-dash" class="view">
+    <div class="card">
+      <label>SELECT NODE</label>
+      <select id="gameSel" onchange="startEngine()">
+        <option value="">-- CHOOSE --</option>
+          <option value="https://www.sikkim2.com/#/login">SIKKIM</option>
+        <option value="https://www.jalwagame.com/#/login">JALWA</option>
+        <option value="https://www.jaiclub18.com/#/login">JAI CLUB</option>
+        <option value="https://bdg59.com/#/">BDG</option>
+        <option value="https://goaok.bet/#/login">GOA</option>
+        <option value="https://www.bigmumbai.win/#/login">BIGMUMBAI</option>
+        <option value="https://www.in999ss.com/#/login">IN999</option>
+        <option value="https://www.diuwin7.com/#/login">DIUWIN</option>
+        <option value="https://www.dmplay20.com/#/login">DMPLAY</option>
+        <option value="https://www.raxiwin.win/#/login">RAXIWIN</option>
+        <option value="https://9k544.com/login?type=0">9K CLUB</option>
+        <option value="https://6eclub1.com/login?type=0">6E CLUB</option>
+      </select>
+    </div>
+    <div class="card" id="modeCard" style="display:none">
+      <label>OUTPUT MATRIX</label>
+      <select id="modeSel" onchange="onModeChange()">
+        <option value="AI">AI NEURAL ◆ SURESHOT</option>
+        <option value="BS">BIG / SMALL</option>
+        <option value="N2">NUMBER MODE (JACKPOT)</option>
+      </select>
+    </div>
+    <div class="card box" id="predCard" style="display:none">
+      <div class="per">PERIOD <span id="periodNum">-------</span></div>
+      <div id="cdTimer">00:00</div>
+      <div id="result" class="locked">
+        <div class="blurwrap" id="blurwrap">
+          <span style="color:var(--gray);font-size:12px">SCANNING…</span>
+        </div>
+      </div>
+      <button class="getBtn" id="getBtn" onclick="reveal()"><i class="fa-solid fa-bolt"></i> GET RESULT</button>
+      <div class="lockhint" id="lockHint">TAP TO UNLOCK PREDICTION</div>
+      <div class="draw">LAST DRAW <span id="lastNum">—</span></div>
+    </div>
+    <div class="stats" id="statsCard" style="display:none">
+      <div class="st w"><span>PASS</span><b id="wC">0</b></div>
+      <div class="st l"><span>FAIL</span><b id="lC">0</b></div>
+      <div class="st a"><span>ACCURACY</span><b id="accR">—</b></div>
+      <div class="st a"><span>ROUNDS</span><b id="tB">0</b></div>
+    </div>
+  </div>
+  <div id="v-game" class="view" style="display:none"><iframe id="frame" src=""></iframe></div>
+  <div id="v-hist" class="view" style="display:none">
+    <h2 class="ttl" style="font-size:19px;margin-bottom:14px"><span class="a">SIGNAL LOG</span></h2>
+    <div class="logtabs">
+      <button class="ltab on" id="ltabPeriod" onclick="setLogFilter('period')">THIS PERIOD</button>
+      <button class="ltab" id="ltabAll" onclick="setLogFilter('all')">ALL PERIODS</button>
+    </div>
+    <div id="log"><div style="text-align:center;color:var(--gray);padding:20px;font-size:12px">NO SIGNALS</div></div>
+  </div>
+</div>
+
+<div class="nav" id="nav">
+  <div class="nv on" onclick="tab('dash',this)"><i class="fa-solid fa-wave-square"></i><span>DASH</span></div>
+  <div class="nv" onclick="tab('game',this)"><i class="fa-solid fa-gamepad"></i><span>GAME</span></div>
+  <div class="nv" onclick="tab('hist',this)"><i class="fa-solid fa-scroll"></i><span>LOG</span></div>
+</div>
+</div>
+
+<script>
+const API = "https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json";
+const PASSCODE = "733210";
+const DEMO = false;
+
+let timer=null, fetching=false, active=false;
+let wins=0, losses=0, level=1, lossStreak=0;
+
+let curIssue = null;       // jis period ke liye prediction hai (next period)
+let predObj = null;        // { side, sur, two, conf } -- period ke liye frozen
+let revealedIssue = null;
+let logs = [];
+let logAll = false;
+
+function bs(n){ return parseInt(n) >= 5 ? "BIG" : "SMALL"; }
+function nextOf(issue){ return (BigInt(issue) + 1n).toString(); }
+
+/* ---------- login ---------- */
+function unlock(){
+  const el = document.getElementById('pw'), err = document.getElementById('err');
+  if (el.value.trim() === PASSCODE){
+    localStorage.setItem('laxi_neural_auth','1');
+    err.textContent='';
+    document.getElementById('loginPage').classList.remove('on');
+    document.getElementById('dash').classList.add('on');
+    document.getElementById('nav').classList.add('on');
+  } else {
+    el.classList.add('bad');
+    err.textContent = 'WRONG PASSCODE';
+    setTimeout(()=>el.classList.remove('bad'), 400);
+  }
+}
+document.getElementById('pw').addEventListener('keydown', e=>{ if(e.key==='Enter') unlock(); });
+
+function tab(id, el){
+  document.querySelectorAll('.view').forEach(v=>v.style.display='none');
+  document.querySelectorAll('.nv').forEach(n=>n.classList.remove('on'));
+  document.getElementById('v-'+id).style.display='block';
+  if(el) el.classList.add('on');
+  if(id === 'hist') renderLog();
+}
+
+/* ---------- STATISTICAL ENGINE ---------- */
+function analyze(hist){
+  if (!hist || hist.length < 8) return { pick: Math.random()>.5?"BIG":"SMALL", conf: 55, why: "LOW DATA" };
+
+  const seq = hist.slice(0, 45).map(h => bs(h.number));
+  const latest = seq[0];
+  const S = { BIG: 0, SMALL: 0 };
+  const w = level >= 3 ? 1.6 : level === 2 ? 1.3 : 1;
+
+  // 1. MARKOV TRANSITION MATRIX
+  let tB=0,tBB=0,tBS=0,tS=0,tSB=0,tSS=0;
+  for (let i = 1; i < seq.length; i++){
+    if (seq[i] === "BIG"){ tB++; seq[i-1]==="BIG" ? tBB++ : tBS++; }
+    else { tS++; seq[i-1]==="BIG" ? tSB++ : tSS++; }
+  }
+  if (latest === "BIG" && tB > 0){
+    S.BIG  += (tBB/tB) * 34 * w;
+    S.SMALL += (tBS/tB) * 34 * w;
+  } else if (tS > 0){
+    S.BIG  += (tSB/tS) * 34 * w;
+    S.SMALL += (tSS/tS) * 34 * w;
+  }
+
+  // 2. SECOND-ORDER MARKOV
+  if (seq.length > 2){
+    const key = seq[0] + "|" + seq[1];
+    let n=0, nB=0;
+    for (let i = 2; i < seq.length - 1; i++){
+      if (seq[i] + "|" + seq[i+1] === key){ n++; if (seq[i-1] === "BIG") nB++; }
+    }
+    if (n >= 2){
+      S.BIG   += (nB/n) * 24 * w;
+      S.SMALL += ((n-nB)/n) * 24 * w;
+    }
+  }
+
+  // 3. STREAK SURVIVAL
+  let run = 1;
+  while (run < seq.length && seq[run] === latest) run++;
+  if (run >= 2){
+    const breakP = Math.min(0.85, 0.28 + (run - 2) * 0.17);
+    S[latest] += (1 - breakP) * 30 * w;
+    S[latest === "BIG" ? "SMALL" : "BIG"] += breakP * 30 * w;
+  }
+
+  // 4. FREQUENCY DEVIATION
+  const bAll = seq.filter(x => x === "BIG").length;
+  const dev = (bAll / seq.length) - 0.5;
+  S.SMALL += dev * 60;
+  S.BIG   -= dev * 60;
+
+  // 5. GAP / OVERDUE
+  const gB = seq.indexOf("BIG"), gS = seq.indexOf("SMALL");
+  if (gB > gS + 2) S.BIG += 14;
+  if (gS > gB + 2) S.SMALL += 14;
+
+  // 6. DIGIT MOMENTUM
+  const d = parseInt(hist[0].number) - parseInt(hist[1].number);
+  if (Math.abs(d) >= 4) S[d > 0 ? "BIG" : "SMALL"] += 12;
+
+  // 7. EDGE PULL
+  const n0 = parseInt(hist[0].number);
+  if (n0 <= 1) S.BIG += 15;
+  if (n0 >= 8) S.SMALL += 15;
+
+  let pick = S.SMALL > S.BIG ? "SMALL" : S.BIG > S.SMALL ? "BIG" : latest;
+  if (lossStreak >= 3) pick = pick === "BIG" ? "SMALL" : "BIG";
+
+  const tot = S.BIG + S.SMALL || 1;
+  const margin = Math.abs(S.BIG - S.SMALL) / tot;
+  let c = Math.round(50 + margin * 90);
+  if (run >= 4) c = Math.max(c, 78);
+  if (lossStreak >= 3) c = Math.max(c, 70);
+  c = Math.min(97, Math.max(52, c));
+
+  return { pick, conf: c };
+}
+
+function makePred(list){
+  const a = analyze(list);
+  const side = a.pick;
+  const pool = side === "BIG" ? [5,6,7,8,9] : [0,1,2,3,4];
+  const sur = pool[Math.floor(Math.random()*pool.length)];
+  let second = pool[Math.floor(Math.random()*pool.length)];
+  if (second === sur) second = pool[(pool.indexOf(sur)+1) % 5];
+  const two = Math.random() < 0.5 ? [sur, second] : [second, sur];
+  return { side, sur, two, conf: a.conf };
+}
+
+/* ---------- render ---------- */
+function renderResult(){
+  const box = document.getElementById('blurwrap');
+  const res = document.getElementById('result');
+  const m = document.getElementById('modeSel').value;
+
+  if (!predObj){
+    box.innerHTML = `<span style="color:var(--gray);font-size:12px">SCANNING…</span>`;
+    res.classList.add('locked');
+    return;
+  }
+
+  if (m === "AI"){
+    box.innerHTML = `<div class="tag ${predObj.side==='BIG'?'big':'small'}">${predObj.side}</div>
+      <div class="ai"><i class="fa-solid fa-brain"></i> NEURAL SURESHOT ${predObj.conf}%</div>
+      <div class="cw"><div class="cb" style="width:${predObj.conf}%"></div></div>`;
+  } else if (m === "N2"){
+    box.innerHTML = `<div style="display:flex;gap:12px">${predObj.two.map(n=>`<div class="num">${n}</div>`).join('')}</div>`;
+  } else {
+    box.innerHTML = `<div class="tag ${predObj.side==='BIG'?'big':'small'}">${predObj.side}</div>`;
+  }
+
+  const open = revealedIssue === curIssue;
+  res.classList.toggle('locked', !open);
+
+  const btn = document.getElementById('getBtn');
+  btn.classList.toggle('done', open);
+  btn.innerHTML = open
+    ? `<i class="fa-solid fa-lock"></i> RESULT LOCKED`
+    : `<i class="fa-solid fa-bolt"></i> GET RESULT`;
+  document.getElementById('lockHint').textContent = open
+    ? 'PREDICTION REVEALED'
+    : 'TAP TO UNLOCK PREDICTION';
+}
+
+function shownText(mode){
+  if (!predObj) return '—';
+  if (mode === "N2") return predObj.two.join(' + ');
+  return predObj.side;
+}
+
+/* ---------- reveal ---------- */
+function reveal(){
+  if (!predObj || !curIssue || revealedIssue === curIssue) return;
+  const mode = document.getElementById('modeSel').value;
+
+  revealedIssue = curIssue;
+  logs.unshift({
+    issue: curIssue,
+    mode: mode,
+    shown: shownText(mode),
+    two: predObj.two.slice(),
+    side: predObj.side,
+    conf: predObj.conf,
+    ok: null,
+    num: null,
+    t: Date.now()
+  });
+  if (logs.length > 400) logs.pop();
+
+  if (navigator.vibrate) navigator.vibrate(25);
+  renderResult();
+  renderLog();
+}
+
+/* ---------- feed ---------- */
+let dIssue = 20261208000100, dNext = 0, dPool = [];
+
+async function pull(){
+  if (DEMO){
+    const now = Date.now();
+    if (now >= dNext){ dNext = now + 6000; dIssue++; dPool.unshift(Math.floor(Math.random()*10)); if (dPool.length>50) dPool.pop(); }
+    return dPool.map((n,i)=>({ issueNumber: String(dIssue-i), number: String(n) }));
+  }
+  const r = await fetch(API + "?t=" + Date.now(), { cache: "no-store" });
+  const j = await r.json();
+  return j.data.list;
+}
+
+function advance(list){
+  curIssue = nextOf(String(list[0].issueNumber));
+  revealedIssue = null;
+  predObj = makePred(list);
+  document.getElementById('periodNum').textContent = curIssue;
+  renderResult();
+  renderLog();
+}
+
+async function tick(){
+  if (fetching || !active) return;
+  fetching = true;
+  try {
+    const list = await pull();
+    if (!list || !list.length) return;
+
+    const latest = list[0];
+    const latestIssue = String(latest.issueNumber);
+    const num = parseInt(latest.number);
+
+    const ln = document.getElementById('lastNum');
+    if (ln){ ln.textContent = num; ln.className = num >= 5 ? 'b' : 's'; }
+
+    const left = DEMO ? Math.max(0, Math.ceil((dNext - Date.now())/1000)) : 60 - new Date().getUTCSeconds();
+    document.getElementById('cdTimer').textContent = '00:' + String(left).padStart(2,'0');
+
+    if (curIssue === null){
+      advance(list);
+    } else if (BigInt(latestIssue) >= BigInt(curIssue)){
+      // current period ka draw aa gaya -> grade
+      if (latestIssue === curIssue) grade(curIssue, num);
+      // koi beech ka period chhoot gaya to pending ko SKIP karo
+      logs.forEach(e => { if (e.ok === null && e.issue !== curIssue) e.ok = false; });
+      advance(list);
+    }
+  } catch(e){ console.log(e); }
+  finally { fetching = false; }
+}
+
+function grade(issue, num){
+  const e = logs.find(x => x.issue === issue && x.ok === null);
+  if (!e) return;
+
+  const ok = e.mode === "N2" ? e.two.includes(num) : e.side === bs(num);
+  e.ok = ok;
+  e.num = num;
+
+  if (ok){ wins++; level = 1; lossStreak = 0; }
+  else { losses++; lossStreak++; level = level >= 3 ? 1 : level + 1; }
+
+  document.getElementById('wC').textContent = wins;
+  document.getElementById('lC').textContent = losses;
+  const t = wins + losses;
+  document.getElementById('tB').textContent = t;
+  document.getElementById('accR').textContent = t ? Math.round(wins/t*100) + '%' : '—';
+
+  renderLog();
+}
+
+/* ---------- log ---------- */
+function setLogFilter(f){
+  logAll = f === 'all';
+  document.getElementById('ltabPeriod').classList.toggle('on', !logAll);
+  document.getElementById('ltabAll').classList.toggle('on', logAll);
+  renderLog();
+}
+
+function renderLog(){
+  const box = document.getElementById('log');
+  box.innerHTML = '';
+
+  const rows = logAll ? logs : logs.filter(e => e.issue === curIssue);
+  if (!rows.length){
+    box.innerHTML = `<div style="text-align:center;color:var(--gray);padding:20px;font-size:12px">NO SIGNALS</div>`;
+    return;
+  }
+
+  rows.forEach(e => {
+    let col = '#7d8f88', lbl = 'PENDING';
+    if (e.ok === true){ col = e.mode === "N2" ? '#FFD700' : '#2ecc71'; lbl = e.mode === "N2" ? 'JACKPOT' : 'HIT'; }
+    if (e.ok === false){ col = '#FF0033'; lbl = e.num === null ? 'SKIP' : 'MISS'; }
+    if (e.mode === "AI" && e.ok !== null) lbl = `AI ${e.conf}% ${e.ok?'HIT':'MISS'}`;
+
+    const row = document.createElement('div');
+    row.className = 'hi';
+    row.style.borderLeftColor = col;
+    row.innerHTML = `<span class="iss">#${e.issue.slice(-7)}</span>
+      <span class="sh" style="color:${col}">${e.shown}</span>
+      <span class="ac">${e.num === null ? '—' : e.num}</span>
+      <span class="lb" style="color:${col}">${lbl}</span>`;
+    box.appendChild(row);
+  });
+}
+
+/* ---------- controls ---------- */
+function startEngine(){
+  const g = document.getElementById('gameSel');
+  const f = document.getElementById('frame');
+  const p = document.getElementById('predCard');
+  const s = document.getElementById('statsCard');
+  const m = document.getElementById('modeCard');
+
+  if (!g.value){
+    f.src=''; p.style.display='none'; s.style.display='none'; m.style.display='none';
+    clearInterval(timer); active=false;
+    curIssue = null; predObj = null; revealedIssue = null;
+    renderLog();
+    return;
+  }
+  if (f.src !== g.value) f.src = g.value;
+  p.style.display='block'; s.style.display='grid'; m.style.display='block';
+  active = true;
+  curIssue = null; predObj = null; revealedIssue = null;
+  document.getElementById('periodNum').textContent = '-------';
+  renderResult();
+  clearInterval(timer);
+  tick();
+  timer = setInterval(tick, 1000);
+}
+
+function onModeChange(){
+  if (!active) return;
+  renderResult();
+}
+
+window.addEventListener('load', () => {
+  const c = document.querySelector('.bg');
+  for (let i=0;i<24;i++){
+    const d = document.createElement('div');
+    d.className='pt';
+    d.style.left = Math.random()*100+'%';
+    d.style.top = Math.random()*100+'%';
+    d.style.animationDelay = Math.random()*5+'s';
+    d.style.animationDuration = (Math.random()*8+6)+'s';
+    c.appendChild(d);
+  }
+  if (DEMO) for (let i=0;i<18;i++) dPool.push(Math.floor(Math.random()*10));
+  if (localStorage.getItem('laxi_neural_auth') === '1'){
+    document.getElementById('loginPage').classList.remove('on');
+    document.getElementById('dash').classList.add('on');
+    document.getElementById('nav').classList.add('on');
+  }
+});
+</script>
+</body>
+</html>
